@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VDO Downloader — ดาวน์โหลดวิดีโอคุณภาพสูง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Athiti:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="container header-container">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-to-line preview-icon"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg>
+      </div>
+      <span class="logo-text">VDO<span class="logo-sub">Downloader</span></span>
+    </div>
+    
+    <div class="platform-bar" aria-label="แพลตฟอร์มที่รองรับ">
+      <span class="platform-item">YouTube</span>
+      <span class="platform-sep" aria-hidden="true">|</span>
+      <span class="platform-item">Facebook</span>
+      <span class="platform-sep" aria-hidden="true">|</span>
+      <span class="platform-item">Instagram</span>
+      <span class="platform-sep" aria-hidden="true">|</span>
+      <span class="platform-item">TikTok</span>
+      <span class="platform-sep" aria-hidden="true">|</span>
+      <span class="platform-item">X / Twitter</span>
+    </div>
+  </div>
+</header>
+
+<!-- Main Workspace -->
+<main class="main-content">
+  <div class="container">
+    
+    <!-- Hero Stage (~80% mobile viewport height) -->
+    <div class="hero-stage">
+      <!-- Hero / Headline -->
+      <section class="hero-section">
+        <h1 class="hero-title">ดาวน์โหลดวิดีโอคุณภาพสูงระดับ 4K / HD</h1>
+        <p class="hero-desc">รองรับ YouTube, Facebook, Instagram, TikTok, Reels, Shorts, Stories และ X เพียงวางลิงก์</p>
+      </section>
+
+      <!-- URL Input Card -->
+      <section class="command-card" aria-label="ช่องวางลิงก์วิดีโอ">
+        <div class="input-row">
+          <div class="input-field-wrap">
+            <div class="input-prefix" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+            </div>
+            <input
+              id="url-input"
+              type="url"
+              placeholder="วาง URL วิดีโอที่นี่... (YouTube, TikTok, FB, IG, X)"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="URL วิดีโอ"
+            />
+            <button class="btn-paste" id="paste-btn" type="button" title="วางจากคลิปบอร์ด" aria-label="วางจากคลิปบอร์ด">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span class="paste-label">วางลิงก์</span>
+            </button>
+          </div>
+          <button class="btn-primary" id="analyze-btn" type="button">
+            <svg class="btn-spinner hidden" id="analyze-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
+              <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
+            </svg>
+            <svg class="btn-icon" id="analyze-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span id="analyze-text">วิเคราะห์ลิงก์</span>
+          </button>
+        </div>
+        <div class="feedback-row" id="platform-hint" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- Video Info & Config Card -->
+    <section class="card info-card hidden" id="info-card" aria-label="ข้อมูลและการตั้งค่าดาวน์โหลด">
+      <div class="info-layout">
+        <div class="thumb-container">
+          <img id="thumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="ภาพตัวอย่างวิดีโอ" loading="lazy" />
+          <span class="duration-badge" id="duration-badge">--:--</span>
+        </div>
+        
+        <div class="info-details">
+          <div class="platform-tag" id="info-platform">PLATFORM</div>
+          <h2 class="video-title" id="info-title">กำลังดึงข้อมูล...</h2>
+          
+          <div class="video-meta">
+            <span class="meta-item" id="info-uploader"></span>
+            <span class="meta-item" id="info-views"></span>
+          </div>
+
+          <div class="config-grid">
+            <div class="control-field">
+              <label for="quality-sel">ระดับความละเอียด</label>
+              <div class="select-wrapper">
+                <select id="quality-sel">
+                  <option value="best">สูงสุด (Best Available)</option>
+                  <option value="1080">1080p Full HD</option>
+                  <option value="720">720p HD</option>
+                  <option value="480">480p</option>
+                  <option value="360">360p</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-field">
+              <label for="format-sel">รูปแบบไฟล์ (Format)</label>
+              <div class="select-wrapper">
+                <select id="format-sel">
+                  <option value="mp4">MP4 (Video)</option>
+                  <option value="webm">WebM (Video)</option>
+                  <option value="mp3">MP3 (Audio Only 320k)</option>
+                  <option value="m4a">M4A (Audio Only)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-download" id="download-btn" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>เริ่มดาวน์โหลด</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile Bulk Download Card -->
+    <section class="card profile-card hidden" id="profile-card" aria-label="ดาวน์โหลดทั้งโปรไฟล์">
+      <div class="profile-header">
+        <div class="profile-avatar-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div class="profile-identity">
+          <div class="profile-tags">
+            <span class="platform-tag" id="profile-platform">INSTAGRAM</span>
+            <span class="profile-mode-badge">PROFILE BULK</span>
+          </div>
+          <h2 class="video-title" id="profile-title">โปรไฟล์: @username</h2>
+          <p class="profile-subtitle">ดึงโพสต์ล่าสุดจากโปรไฟล์และบีบอัดเป็นไฟล์ .ZIP เดียว</p>
+        </div>
+      </div>
+
+      <div class="config-grid profile-config-grid">
+        <div class="control-field">
+          <label for="bulk-limit-sel">จำนวนโพสต์ที่ต้องการ (ล่าสุด)</label>
+          <div class="select-wrapper">
+            <select id="bulk-limit-sel">
+              <option value="5">5 รายการล่าสุด</option>
+              <option value="10" selected>10 รายการล่าสุด (แนะนำ)</option>
+              <option value="20">20 รายการล่าสุด</option>
+              <option value="30">30 รายการล่าสุด</option>
+              <option value="50">50 รายการล่าสุด (สูงสุด)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-field">
+          <label for="bulk-media-sel">ประเภทสื่อ (Media Filter)</label>
+          <div class="select-wrapper">
+            <select id="bulk-media-sel">
+              <option value="all">ทั้งหมด (วิดีโอ + รูปภาพ)</option>
+              <option value="video">เฉพาะวิดีโอ (MP4 / Reels)</option>
+              <option value="image">เฉพาะรูปภาพ (JPG / PNG)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cookie Auth Bar -->
+      <div class="cookie-box" id="cookie-box">
+        <div class="cookie-info">
+          <div class="cookie-status-row">
+            <span class="cookie-dot" id="cookie-dot" aria-hidden="true"></span>
+            <span class="cookie-status-text" id="cookie-status-text">กำลังตรวจสอบ cookies.txt...</span>
+          </div>
+          <p class="cookie-help">สำหรับ Instagram แนะนำให้อัปโหลดไฟล์ <code>cookies.txt</code> (Netscape format) เพื่อป้องกันการติดหน้าล็อกอิน</p>
+        </div>
+        <div class="cookie-actions">
+          <input type="file" id="cookie-file-input" accept=".txt" class="hidden" />
+          <button type="button" class="btn-cookie-upload" id="cookie-upload-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>อัปโหลด cookies.txt</span>
+          </button>
+          <button type="button" class="btn-cookie-delete hidden" id="cookie-delete-btn" title="ลบ cookies.txt">ลบ</button>
+        </div>
+      </div>
+
+      <button class="btn-download btn-bulk-download" id="bulk-download-btn" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>ดาวน์โหลดทั้งโปรไฟล์ (.ZIP)</span>
+      </button>
+    </section>
+
+    <!-- Progress Card -->
+    <section class="card progress-card hidden" id="progress-card" aria-live="polite" aria-label="สถานะการดาวน์โหลด">
+      <div class="prog-top">
+        <div class="prog-status-group">
+          <div class="spinner" id="prog-spinner" aria-hidden="true"></div>
+          <span class="prog-status-text" id="prog-status">กำลังเริ่มต้นดาวน์โหลด...</span>
+        </div>
+        <span class="prog-percent" id="prog-pct">0%</span>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="prog-bar-wrap">
+        <div class="progress-fill" id="prog-bar-fill"></div>
+      </div>
+
+      <div class="prog-telemetry" id="prog-stats"></div>
+    </section>
+
+    <!-- Success Card -->
+    <section class="card success-card hidden" id="success-card" aria-live="polite">
+      <div class="success-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <div class="success-content">
+        <h3 class="success-heading">ดาวน์โหลดและแปลงไฟล์เรียบร้อยแล้ว</h3>
+        <p class="success-file-name" id="success-filename"></p>
+        <p class="success-file-size" id="success-filesize"></p>
+      </div>
+      <div class="success-actions">
+        <a class="btn-success-save" id="dl-link" href="#" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>บันทึกไฟล์ลงเครื่อง</span>
+        </a>
+        <button class="btn-secondary" id="new-download-btn" type="button">ดาวน์โหลดรายการอื่น</button>
+      </div>
+    </section>
+
+    <!-- Error Card -->
+    <section class="card error-card hidden" id="error-card" aria-live="assertive">
+      <div class="error-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="error-content">
+        <h3 class="error-heading">ไม่สามารถดาวน์โหลดได้</h3>
+        <p class="error-detail" id="error-msg"></p>
+      </div>
+      <button class="btn-retry" id="retry-btn" type="button">ลองใหม่อีกครั้ง</button>
+    </section>
+
+    <!-- System Capabilities Specs (Content-First / Zero Slop) -->
+    <section class="spec-section" aria-label="ข้อมูลจำเพาะระบบ">
+      <div class="spec-header">
+        <h2 class="spec-title">ENGINE SPECIFICATIONS</h2>
+        <span class="spec-badge">YT-DLP CORE</span>
+      </div>
+      
+      <div class="spec-grid">
+        <div class="spec-card">
+          <span class="spec-tag">VIDEO ENGINE</span>
+          <h3 class="spec-name">High Dynamic Resolution</h3>
+          <p class="spec-desc">ดึงสตรีมตรงจากเซิร์ฟเวอร์ต้นฉบับ รองรับสูงสุด 4K UHD, 1080p Full HD และ 60fps โดยไม่บีบอัดซ้ำ</p>
+        </div>
+
+        <div class="spec-card">
+          <span class="spec-tag">AUDIO STREAM</span>
+          <h3 class="spec-name">Direct Audio Extraction</h3>
+          <p class="spec-desc">สกัดสัญญาณเสียงคุณภาพ 320kbps MP3 หรือ AAC M4A ด้วย FFmpeg เหมาะสำหรับมิวสิควิดีโอและพอดแคสต์</p>
+        </div>
+
+        <div class="spec-card">
+          <span class="spec-tag">PARSER</span>
+          <h3 class="spec-name">Multi-Platform Parser</h3>
+          <p class="spec-desc">อัลกอริทึมวิเคราะห์โครงสร้าง URL ครอบคลุม YouTube, Shorts, Reels, Instagram Posts, TikTok และ X</p>
+        </div>
+
+        <div class="spec-card">
+          <span class="spec-tag">STORAGE</span>
+          <h3 class="spec-name">Ephemeral Auto-Purge</h3>
+          <p class="spec-desc">ระบบความปลอดภัยแบบไม่จัดเก็บข้อมูลส่วนตัว ไฟล์ทั้งหมดจะถูกทำลายทิ้งอัตโนมัติหลังประมวลผล 60 นาที</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container footer-container">
+    <div class="footer-left">
+      <span class="footer-status-dot"></span>
+      <span>VDO Downloader Engine v1.0.0 · Localhost Service</span>
+    </div>
+    <div class="footer-right">
+      <span>Powered by <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> &amp; FFmpeg</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
