@@ -109,17 +109,44 @@ def is_profile_url(url: str) -> bool:
 
 
 def get_cookie_file() -> Optional[str]:
-    """Return the path to the cookies.txt file if it exists."""
+    """Return the path to cookies.txt, restoring from COOKIES_TXT env var if needed."""
     cookie_path = COOKIE_DIR / "cookies.txt"
     if cookie_path.exists() and cookie_path.stat().st_size > 0:
         return str(cookie_path)
+
+    env_cookies = os.environ.get("COOKIES_TXT") or os.environ.get("INSTAGRAM_COOKIES")
+    if env_cookies and env_cookies.strip():
+        try:
+            cookie_path.write_text(env_cookies.strip() + "\n", encoding="utf-8")
+            return str(cookie_path)
+        except Exception:
+            pass
     return None
+
+
+def is_cookie_error(err: str) -> bool:
+    lowered = err.lower()
+    return any(k in lowered for k in (
+        "empty media response",
+        "rate-limit reached",
+        "login required",
+        "sign in",
+        "--cookies",
+        "cookies",
+        "cookie",
+        "not granting access",
+    ))
 
 
 def translate_ydl_error(err: str) -> str:
     lowered = err.lower()
     if not err.strip():
         return "ไม่สามารถประมวลผลลิงก์นี้ได้"
+    if "empty media response" in lowered or "rate-limit reached" in lowered or "login required" in lowered:
+        return (
+            "แพลตฟอร์มนี้จำกัดการเข้าถึงจากเซิร์ฟเวอร์ (Empty Media / Login Wall) "
+            "กรุณาอัปโหลดไฟล์ cookies.txt จากเบราว์เซอร์ที่ล็อกอินอยู่ แล้วกดลองใหม่อีกครั้ง"
+        )
     if "not a valid url" in lowered or "unsupported url" in lowered:
         return "รูปแบบ URL ไม่ถูกต้อง กรุณาวางลิงก์วิดีโอที่สมบูรณ์ (ขึ้นต้นด้วย https://)"
     if "sign in" in lowered or "login" in lowered or "confirm your age" in lowered:
@@ -315,9 +342,19 @@ async def run_download(job_id: str, url: str, quality: str, fmt: str):
         })
 
     except yt_dlp.utils.DownloadError as e:
-        await send({"type": "error", "message": translate_ydl_error(str(e))})
+        raw = str(e)
+        await send({
+            "type": "error",
+            "message": translate_ydl_error(raw),
+            "needs_cookies": is_cookie_error(raw),
+        })
     except Exception as e:
-        await send({"type": "error", "message": translate_ydl_error(str(e))})
+        raw = str(e)
+        await send({
+            "type": "error",
+            "message": translate_ydl_error(raw),
+            "needs_cookies": is_cookie_error(raw),
+        })
 
 
 # ─── Instagram / Bulk Download via gallery-dl ────────────────────────────────
@@ -709,7 +746,14 @@ async def get_video_info(req: InfoRequest):
             "is_profile": False,
         }
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e)[:300])
+        raw = str(e)
+        return JSONResponse(
+            status_code=400,
+            content={
+                "detail": translate_ydl_error(raw),
+                "needs_cookies": is_cookie_error(raw),
+            },
+        )
 
 
 @app.post("/api/download/start")

@@ -52,8 +52,12 @@ const bulkDownloadBtn = document.getElementById('bulk-download-btn');
 const cookieDot       = document.getElementById('cookie-dot');
 const cookieStatusTxt = document.getElementById('cookie-status-text');
 const cookieFileInput = document.getElementById('cookie-file-input');
-const cookieUploadBtn = document.getElementById('cookie-upload-btn');
-const cookieDeleteBtn = document.getElementById('cookie-delete-btn');
+const cookieUploadBtn   = document.getElementById('cookie-upload-btn');
+const cookieDeleteBtn   = document.getElementById('cookie-delete-btn');
+const errorCookieBtn    = document.getElementById('error-cookie-btn');
+const globalCookieBtn   = document.getElementById('global-cookie-btn');
+const globalCookieDot   = document.getElementById('global-cookie-dot');
+const globalCookieLabel = document.getElementById('global-cookie-label');
 
 // ── State ────────────────────────────────────────────────────────────────────
 let currentUrl = '';
@@ -191,7 +195,9 @@ async function analyze() {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: 'ไม่สามารถประมวลผลข้อมูลวิดีโอได้' }));
-      throw new Error(err.detail || 'เกิดข้อผิดพลาดในการวิเคราะห์ลิงก์');
+      const e = new Error(err.detail || 'เกิดข้อผิดพลาดในการวิเคราะห์ลิงก์');
+      e.needsCookies = Boolean(err.needs_cookies);
+      throw e;
     }
 
     const info = await res.json();
@@ -207,7 +213,10 @@ async function analyze() {
     platformHint.textContent = '';
 
   } catch (e) {
-    showErrorCard(e.message || 'ไม่สามารถวิเคราะห์ URL นี้ได้ โปรดตรวจสอบความถูกต้องของลิงก์');
+    showErrorCard(
+      e.message || 'ไม่สามารถวิเคราะห์ URL นี้ได้ โปรดตรวจสอบความถูกต้องของลิงก์',
+      Boolean(e.needsCookies)
+    );
     platformHint.textContent = '';
   } finally {
     setAnalyzeBusy(false);
@@ -258,33 +267,54 @@ function renderProfileInfo(info) {
 }
 
 async function refreshCookieStatus() {
-  if (!cookieDot || !cookieStatusTxt) return;
   try {
     const res = await fetch('/api/cookies/status');
     const data = await res.json();
-    if (data.has_cookies) {
-      cookieDot.className = 'cookie-dot active';
-      cookieStatusTxt.textContent = 'พร้อมใช้งาน: พบไฟล์ cookies.txt แล้ว';
-      if (cookieDeleteBtn) cookieDeleteBtn.classList.remove('hidden');
-    } else {
-      cookieDot.className = 'cookie-dot missing';
-      cookieStatusTxt.textContent = 'ยังไม่มี cookies.txt (อาจโหลดโปรไฟล์ที่จำกัดสิทธิ์ไม่ได้)';
-      if (cookieDeleteBtn) cookieDeleteBtn.classList.add('hidden');
+    const active = Boolean(data.has_cookies);
+
+    if (cookieDot && cookieStatusTxt) {
+      if (active) {
+        cookieDot.className = 'cookie-dot active';
+        cookieStatusTxt.textContent = 'พร้อมใช้งาน: พบไฟล์ cookies.txt แล้ว';
+        if (cookieDeleteBtn) cookieDeleteBtn.classList.remove('hidden');
+      } else {
+        cookieDot.className = 'cookie-dot missing';
+        cookieStatusTxt.textContent = 'ยังไม่มี cookies.txt (อาจโหลดโปรไฟล์ที่จำกัดสิทธิ์ไม่ได้)';
+        if (cookieDeleteBtn) cookieDeleteBtn.classList.add('hidden');
+      }
+    }
+
+    if (globalCookieDot && globalCookieLabel) {
+      globalCookieDot.className = active ? 'cookie-dot active' : 'cookie-dot missing';
+      globalCookieLabel.textContent = active ? 'cookies.txt: พร้อม' : 'cookies.txt';
     }
   } catch {
-    cookieDot.className = 'cookie-dot';
-    cookieStatusTxt.textContent = 'ไม่สามารถตรวจสอบสถานะ cookies.txt';
+    if (cookieDot && cookieStatusTxt) {
+      cookieDot.className = 'cookie-dot';
+      cookieStatusTxt.textContent = 'ไม่สามารถตรวจสอบสถานะ cookies.txt';
+    }
   }
 }
 
-if (cookieUploadBtn && cookieFileInput) {
-  cookieUploadBtn.addEventListener('click', () => cookieFileInput.click());
+if (globalCookieBtn && cookieFileInput) {
+  globalCookieBtn.addEventListener('click', () => cookieFileInput.click());
+}
+
+if (errorCookieBtn && cookieFileInput) {
+  errorCookieBtn.addEventListener('click', () => cookieFileInput.click());
+}
+
+if (cookieFileInput) {
+  if (cookieUploadBtn) {
+    cookieUploadBtn.addEventListener('click', () => cookieFileInput.click());
+  }
   cookieFileInput.addEventListener('change', async () => {
     const file = cookieFileInput.files[0];
     if (!file) return;
     const formData = new FormData();
     formData.append('file', file);
-    cookieUploadBtn.disabled = true;
+    if (cookieUploadBtn) cookieUploadBtn.disabled = true;
+    if (errorCookieBtn) errorCookieBtn.disabled = true;
     try {
       const res = await fetch('/api/cookies/upload', { method: 'POST', body: formData });
       if (!res.ok) {
@@ -292,10 +322,15 @@ if (cookieUploadBtn && cookieFileInput) {
         throw new Error(err.detail);
       }
       await refreshCookieStatus();
+      // If user uploaded cookies right from an error card, auto-retry immediately
+      if (errorCard && !errorCard.classList.contains('hidden') && currentUrl) {
+        retryBtn.click();
+      }
     } catch (e) {
       alert(e.message || 'ไม่สามารถอัปโหลดไฟล์ cookies.txt ได้');
     } finally {
-      cookieUploadBtn.disabled = false;
+      if (cookieUploadBtn) cookieUploadBtn.disabled = false;
+      if (errorCookieBtn) errorCookieBtn.disabled = false;
       cookieFileInput.value = '';
     }
   });
@@ -478,7 +513,7 @@ function handleMessage(msg, jobId) {
       break;
 
     case 'error':
-      showErrorCard(msg.message || 'เกิดข้อผิดพลาดในการดาวน์โหลดสตรีม');
+      showErrorCard(msg.message || 'เกิดข้อผิดพลาดในการดาวน์โหลดสตรีม', Boolean(msg.needs_cookies));
       downloadBtn.disabled = false;
       if (bulkDownloadBtn) bulkDownloadBtn.disabled = false;
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -509,9 +544,16 @@ function showSuccess(jobId, filename, filesize, isBulk, fileCount) {
 }
 
 // ── Error UI ─────────────────────────────────────────────────────────────────
-function showErrorCard(msg) {
+function showErrorCard(msg, needsCookies = false) {
   showCard(errorCard);
   errorMsg.textContent = msg;
+  if (errorCookieBtn) {
+    if (needsCookies) {
+      errorCookieBtn.classList.remove('hidden');
+    } else {
+      errorCookieBtn.classList.add('hidden');
+    }
+  }
 }
 
 // ── Reset & Retry Handlers ───────────────────────────────────────────────────
@@ -542,8 +584,9 @@ newDownloadBtn.addEventListener('click', () => {
   urlInput.focus();
 });
 
-// ── Auto-fill Clipboard on Initial Page Load ─────────────────────────────────
+// ── Auto-fill Clipboard & Cookie Status on Initial Page Load ─────────────────
 window.addEventListener('DOMContentLoaded', async () => {
+  refreshCookieStatus();
   try {
     const perm = await navigator.permissions.query({ name: 'clipboard-read' });
     if (perm.state === 'granted') {

@@ -85,7 +85,13 @@
             <span id="analyze-text">วิเคราะห์ลิงก์</span>
           </button>
         </div>
-        <div class="feedback-row" id="platform-hint" aria-live="polite"></div>
+        <div class="command-footer">
+          <div class="feedback-row" id="platform-hint" aria-live="polite"></div>
+          <button type="button" class="cookie-pill" id="global-cookie-btn" title="อัปโหลดไฟล์ cookies.txt สำหรับ Instagram / เนื้อหาที่ต้องล็อกอิน">
+            <span class="cookie-dot" id="global-cookie-dot" aria-hidden="true"></span>
+            <span id="global-cookie-label">cookies.txt</span>
+          </button>
+        </div>
       </section>
     </div>
 
@@ -279,7 +285,17 @@
         <h3 class="error-heading">ไม่สามารถดาวน์โหลดได้</h3>
         <p class="error-detail" id="error-msg"></p>
       </div>
-      <button class="btn-retry" id="retry-btn" type="button">ลองใหม่อีกครั้ง</button>
+      <div class="error-actions">
+        <button class="btn-cookie-upload hidden" id="error-cookie-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>อัปโหลด cookies.txt</span>
+        </button>
+        <button class="btn-retry" id="retry-btn" type="button">ลองใหม่อีกครั้ง</button>
+      </div>
     </section>
 
     <!-- System Capabilities Specs (Content-First / Zero Slop) -->
